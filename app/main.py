@@ -52,10 +52,23 @@ STATIC_DIR = BASE_DIR / "static"
 
 app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
+_db_ready = False
+
+def ensure_db_ready():
+    global _db_ready
+    if not _db_ready:
+        init_db()
+        seed_all()
+        _db_ready = True
+
 @app.on_event("startup")
 def on_startup():
-    init_db()
-    seed_all()
+    ensure_db_ready()
+
+@app.middleware("http")
+async def db_init_middleware(request, call_next):
+    ensure_db_ready()
+    return await call_next(request)
 
 @app.get("/")
 def serve_home():

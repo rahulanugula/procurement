@@ -2,7 +2,8 @@ import os
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = os.environ.get("PROCUREMENT_DB_PATH", str(BASE_DIR / "procurement.db"))
+DEFAULT_DB_PATH = "/tmp/procurement.db" if os.environ.get("VERCEL") else str(BASE_DIR / "procurement.db")
+DB_PATH = os.environ.get("PROCUREMENT_DB_PATH", DEFAULT_DB_PATH)
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "school-procurement-secret-key-super-secure-2026")
 ALGORITHM = "HS256"
