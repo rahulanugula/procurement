@@ -103,8 +103,10 @@ const App = {
     const affil = this.currentUser.department_name
       ? `• ${this.currentUser.department_name}`
       : (this.currentUser.vendor_name ? `• ${this.currentUser.vendor_name}` : '• Central Operations');
+
     document.getElementById('user-affiliation').textContent = affil;
 
+    // Update demo-btn highlighting in both desktop role bar and mobile sidebar role switcher
     document.querySelectorAll('.demo-btn').forEach(btn => {
       if (btn.dataset.role === this.currentUser.username) {
         btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
@@ -190,8 +192,35 @@ const App = {
     lucide.createIcons();
   },
 
+  // Mobile sidebar toggle
+  toggleMobileSidebar() {
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (!sidebar || !backdrop) return;
+    const isOpen = !sidebar.classList.contains('-translate-x-full');
+    if (isOpen) {
+      sidebar.classList.add('-translate-x-full');
+      backdrop.classList.add('hidden');
+      document.body.classList.remove('overflow-hidden');
+    } else {
+      sidebar.classList.remove('-translate-x-full');
+      backdrop.classList.remove('hidden');
+      document.body.classList.add('overflow-hidden');
+    }
+  },
+
+  closeMobileSidebar() {
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    if (!sidebar || !backdrop) return;
+    sidebar.classList.add('-translate-x-full');
+    backdrop.classList.add('hidden');
+    document.body.classList.remove('overflow-hidden');
+  },
+
   async navigate(tab, params = {}) {
     this.currentTab = tab;
+    this.closeMobileSidebar();
     this.renderSidebar();
     const container = document.getElementById('main-content');
     container.innerHTML = `
